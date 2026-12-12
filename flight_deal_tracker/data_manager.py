@@ -1,0 +1,23 @@
+import requests
+
+SHEETY_GET_ENDPOINT = "https://api.sheety.co/8972b9622c112f26bc6ad95c3f308da2/flightDealTracker/prices"
+SHEETY_POST_ENDPOINT = "https://api.sheety.co/8972b9622c112f26bc6ad95c3f308da2/flightDealTracker/prices"
+# SHEETY_PUT_ENDPOINT = f"https://api.sheety.co/8972b9622c112f26bc6ad95c3f308da2/flightDealTracker/prices/{object_id}"
+
+class DataManager():
+    "Data Manager class to manage all the data that we get and send through API calls."
+
+    def __init__(self, token):
+        self.bearer_token = token
+        self.header = {
+                    "Authorization" : self.bearer_token,
+                }
+
+    def sheety_get_data(self):
+        "Get all the data from the spreadsheet and convert to JSON data"
+        
+        response = requests.get(url=SHEETY_GET_ENDPOINT, headers=self.header)
+        response.raise_for_status()
+        data = response.json()
+        return data
+    
