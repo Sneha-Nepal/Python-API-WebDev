@@ -19,5 +19,7 @@ class DataManager():
         response = requests.get(url=SHEETY_GET_ENDPOINT, headers=self.header)
         response.raise_for_status()
         data = response.json()
+
+        print(f"Sheety GET cache response: {response.from_cache}")
         return data
     

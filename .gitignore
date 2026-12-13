@@ -13,3 +13,4 @@ test.py
 
 # Ignore files containing keys or passwords
 **/secret.py
+*.sqlite
