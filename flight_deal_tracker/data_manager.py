@@ -22,4 +22,7 @@ class DataManager():
 
         print(f"Sheety GET cache response: {response.from_cache}")
         return data
+
+    def update_lowest_price(self):
+        pass
     
