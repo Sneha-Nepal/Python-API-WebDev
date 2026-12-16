@@ -16,17 +16,29 @@ six_months_from_today = (today + timedelta(days=150)).strftime("%Y-%m-%d")
 dm = DataManager(sf.sheety_bearer_token)
 sheety_data = dm.sheety_get_data()
 
-cities_code = {item['city']: item['iataCode'] for item in sheety_data['prices']}
+city_code_id_lst = sheety_data['prices']
+# First city as origin_city
+origin_city = city_code_id_lst[0]['iataCode']
 
 # Use POSTMAN to see the data and test requests
 fs = FlightSearch(api_key=sf.SerpAPI_KEY)
-flight_data = fs.check_flights_get_data(initial_city_code=cities_code['Paris'], destination_city_code=cities_code['Tokyo'], from_time=tomorrow, to_time=six_months_from_today)
-all_flights_data = flight_data['best_flights'] + flight_data['other_flights']
 
-# cheapest_flight is an object of FlightData class which is directly formed through 'find_cheapest_flight' funtion.
-cheapest_flight = find_cheapest_flight(all_flights_data, return_date=six_months_from_today)
+# Slicing the list to get all other cities except for the first one.
+for destination in city_code_id_lst[1:]:
+    flight_data = fs.check_flights_get_data(
+        initial_city_code=origin_city, 
+        destination_city_code=destination['iataCode'], 
+        from_time=tomorrow, 
+        to_time=six_months_from_today)
 
-if cheapest_flight is None:
-    pass
-else:
-    pass
+    all_flights_data = flight_data['best_flights'] + flight_data['other_flights']
+
+    # cheapest_flight is an object of FlightData class which is directly formed through 'find_cheapest_flight' funtion.
+    cheapest_flight = find_cheapest_flight(all_flights_data, return_date=six_months_from_today)
+
+    if cheapest_flight.price != 'N/A':
+        dm.update_lowest_price(cheapest_price=cheapest_flight.price, row_id=destination['id'])
+    else:
+        print(f"No flights found for {destination['city']}.\n")
+
+    print(f"Destination:{destination['city']} of row ID:{destination['id']} has cheapest price:{cheapest_flight.price}\n")
