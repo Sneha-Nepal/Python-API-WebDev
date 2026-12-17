@@ -33,5 +33,6 @@ class DataManager():
         response = requests.put(url=f"{SHEETY_PUT_ENDPOINT}/{row_id}", json=parameters, headers=self.header)
         data = response.json()
         print(f"Sheety PUT response done.")
+        response.raise_for_status()
         return data
     

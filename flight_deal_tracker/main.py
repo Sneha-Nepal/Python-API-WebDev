@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from data_manager import DataManager 
 from flight_search import FlightSearch
 from flight_data import find_cheapest_flight
+from notification_manager import NotificationManager
 
 # Using request_cache to store the previous API response in cache instead of calling the same request again.
 requests_cache.install_cache(cache_name='flight_cache', backend="sqlite", expire_after=3600)
@@ -22,6 +23,7 @@ origin_city = city_code_id_lst[0]['iataCode']
 
 # Use POSTMAN to see the data and test requests
 fs = FlightSearch(api_key=sf.SerpAPI_KEY)
+nm = NotificationManager(sid=sf.ACC_SID, auth=sf.API_KEY_TWILIO)
 
 # Slicing the list to get all other cities except for the first one.
 for destination in city_code_id_lst[1:]:
@@ -38,7 +40,11 @@ for destination in city_code_id_lst[1:]:
 
     if cheapest_flight.price != 'N/A':
         dm.update_lowest_price(cheapest_price=cheapest_flight.price, row_id=destination['id'])
+        city_detail_message = f"Destination:{destination['city']} of row ID:{destination['id']} has cheapest price:{cheapest_flight.price}\n"
+        print(city_detail_message)
+        nm.notification_sender(message_to_send=city_detail_message)
     else:
-        print(f"No flights found for {destination['city']}.\n")
-
-    print(f"Destination:{destination['city']} of row ID:{destination['id']} has cheapest price:{cheapest_flight.price}\n")
+        no_flight_msg = f"No flights found for {destination['city']}.\n"
+        print(no_flight_msg)
+        nm.notification_sender(message_to_send=no_flight_msg, to_num=sf.sending_number, from_num=sf.from_number)
+    
